@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歴史年号暗記クイズ（全時代統合版）</title>
+<style>
+  body {
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    background: #fff;
+    max-width: 600px;
+    width: 100%;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 22px;
+    margin-top: 0;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-primary { background-color: #3498db; color: white; }
+  .btn-primary:hover { background-color: #2980b9; }
+  .btn-warning { background-color: #e67e22; color: white; }
+  .btn-warning:hover { background-color: #d35400; }
+  .btn-warning:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+  .btn-danger { background-color: #e74c3c; color: white; font-size: 13px; padding: 8px; margin-top: 25px; }
+  .btn-danger:hover { background-color: #c0392b; }
+  .btn-secondary { background-color: #95a5a6; color: white; font-size: 13px; padding: 8px; margin-top: 10px; }
+  .btn-secondary:hover { background-color: #7f8c8d; }
+  .choice-btn {
+    background-color: #ecf0f1;
+    color: #2c3e50;
+    text-align: left;
+    padding: 12px 16px;
+  }
+  .choice-btn:hover:not(:disabled) { background-color: #d5dbdb; }
+  .choice-btn.correct { background-color: #2ecc71; color: white; }
+  .choice-btn.wrong { background-color: #e74c3c; color: white; }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #7f8c8d;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+  }
+  .question-text {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 20px 0;
+    line-height: 1.5;
+  }
+  .feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+  }
+  .feedback.correct { background-color: #e8f8f5; border-left: 5px solid #2ecc71; }
+  .feedback.wrong { background-color: #fdedec; border-left: 5px solid #e74c3c; }
+  .goro {
+    font-size: 18px;
+    font-weight: bold;
+    color: #c0392b;
+    margin-top: 8px;
+  }
+  .hidden { display: none; }
+  .info-box {
+    background: #eef2f5;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .menu-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    text-decoration: none;
+    color: #2c3e50;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .menu-card:hover {
+    border-color: #3498db;
+    background: #ebf5fb;
+    transform: translateY(-2px);
+  }
+  .era-info h2 { margin: 0 0 5px 0; font-size: 18px; color: #2c3e50; }
+  .era-info p { margin: 0; font-size: 13px; color: #666; }
+  .badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-left: 10px;
+  }
+  .badge-zero { background-color: #e8f8f5; color: #27ae60; }
+  .badge-weak { background-color: #fdedec; color: #e74c3c; }
+  .total-box {
+    background: #eef2f5;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-top: 25px;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📜 歴史年号暗記クイズ（全時代統合版）</h1>
+
+  <!-- メニュー画面 -->
+  <div id="menu-screen">
+    <p class="subtitle" style="text-align:center; color:#7f8c8d; font-size:14px; margin-bottom:25px;">学習する時代を選んでください（全160問収録）</p>
+
+    <div class="menu-card" onclick="selectEra('kodai')">
+      <div class="era-info">
+        <h2>1. 古代編（全40問）</h2>
+        <p>弥生・飛鳥・奈良・平安時代（57年〜1159年）</p>
+      </div>
+      <span id="badge-kodai" class="badge badge-zero">苦手 0問</span>
+    </div>
+
+    <div class="menu-card" onclick="selectEra('chusei')">
+      <div class="era-info">
+        <h2>2. 中世編（全40問）</h2>
+        <p>鎌倉・南北朝・室町・戦国時代（1167年〜1590年）</p>
+      </div>
+      <span id="badge-chusei" class="badge badge-zero">苦手 0問</span>
+    </div>
+
+    <div class="menu-card" onclick="selectEra('kinsei')">
+      <div class="era-info">
+        <h2>3. 近世編（全40問）</h2>
+        <p>安土桃山・江戸時代・幕末（1592年〜1868年）</p>
+      </div>
+      <span id="badge-kinsei" class="badge badge-zero">苦手 0問</span>
+    </div>
+
+    <div class="menu-card" onclick="selectEra('kingendai')">
+      <div class="era-info">
+        <h2>4. 近現代編（全40問）</h2>
+        <p>明治・大正・昭和・平成（1868年〜2011年）</p>
+      </div>
+      <span id="badge-kingendai" class="badge badge-zero">苦手 0問</span>
+    </div>
+
+    <div class="total-box">
+      全時代の合計苦手数：<strong id="total-weak" style="color:#e74c3c; font-size:20px;">0</strong> / 160 問
+    </div>
+
+    <button class="btn btn-danger" onclick="resetAllData()">全時代の苦手記録をまとめてリセットする</button>
+  </div>
+
+  <!-- 時代トップ画面 -->
+  <div id="era-screen" class="hidden">
+    <h1 id="era-title">📜 時代名</h1>
+    <div class="info-box">
+      収録問題数：全 <strong>40</strong> 問（毎回10問出題）<br>
+      現在の苦手登録数：<strong id="weak-count">0</strong> 問
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz('normal')">通常モード（全40問から10問出題）</button>
+    <button id="weak-mode-btn" class="btn btn-warning" onclick="startQuiz('weak')">苦手重点モード（間違えた問題を中心に出題）</button>
+    <button class="btn btn-danger" onclick="resetEraData()">この時代の間違えた記録をリセットする</button>
+    <button class="btn btn-secondary" onclick="showMenu()">← メニューに戻る</button>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quiz-screen" class="hidden">
+    <div class="status-bar">
+      <span id="mode-label">通常モード</span>
+      <span id="progress-label">1 / 10 問目</span>
+    </div>
+    <div class="question-text" id="question-text">問題文</div>
+    <div id="choices-container"></div>
+    <div class="feedback" id="feedback-box">
+      <div id="feedback-result" style="font-weight:bold; font-size:18px;"></div>
+      <div id="goro-text" class="goro"></div>
+      <div id="desc-text" style="margin-top:8px; font-size:14px;"></div>
+      <button class="btn btn-primary" style="margin-top:15px;" onclick="nextQuestion()">次の問題へ</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-screen" class="hidden">
+    <h2 style="text-align:center;">結果発表</h2>
+    <div class="info-box" style="font-size:20px;">
+      10問中 <strong id="score-text" style="color:#e74c3c; font-size:28px;">0</strong> 問正解！
+    </div>
+    <p style="font-size:14px; color:#555; text-align:center;">
+      間違えた問題は自動的に端末に保存されました。<br>「苦手重点モード」で復習できます！
+    </p>
+    <button class="btn btn-primary" onclick="showEraScreen()">この時代のタイトルに戻る</button>
+    <button class="btn btn-secondary" onclick="showMenu()">← メニューに戻る</button>
+  </div>
+</div>
+
+<script>
+const allQuizData = {
+  kodai: [
+    { id: 1, event: "倭の奴国王が後漢の光武帝から金印を授かった年", year: 57, goro: "こんな（57）ところに金印が", desc: "福岡県志賀島で江戸時代に発見された「漢委奴国王」の金印です。" },
+    { id: 2, event: "邪馬台国の卑弥呼が魏に使いを送った年", year: 239, goro: "文（239）を送った卑弥呼", desc: "魏の皇帝から「親魏倭王」の称号と銅鏡100枚を与えられました。" },
+    { id: 3, event: "倭の五王のひとり「武（雄略天皇）」が宋に使いを送った年", year: 478, goro: "死なば（478）もろとも倭王武", desc: "中国の歴史書『宋書』倭国伝に上表文が記されています。" },
+    { id: 4, event: "百済の聖明王が日本に仏教を伝えた（公伝）年", year: 538, goro: "ご参拝（538）します仏教伝来", desc: "※552年説もありますが、現在は538年説が有力です。" },
+    { id: 5, event: "聖徳太子が推古天皇の摂政になった年", year: 593, goro: "コックさん（593）のような聖徳太子", desc: "蘇我馬子と協力して天皇中心の政治を進めました。" },
+    { id: 6, event: "聖徳太子が冠位十二階を定めた年", year: 603, goro: "群れおっさん（603）冠位十二階", desc: "家柄にとらわれず、個人の能力や功績で役人を取り立てる制度です。" },
+    { id: 7, event: "聖徳太子が十七条の憲法を制定した年", year: 604, goro: "群れをなす（604）聖徳太子", desc: "「和を以て貴しと為す」で始まる役人の心構えを示した憲法です。" },
+    { id: 8, event: "小野妹子が遣隋使として隋に派遣された年", year: 607, goro: "群れなす（607）船で遣隋使", desc: "「日出処の天子、書を日没処の天子に致す」という対等な国書を送りました。" },
+    { id: 9, event: "中大兄皇子と中臣鎌足が蘇我入鹿を倒した（乙巳の変・大化の改新）年", year: 645, goro: "虫殺し（645）の大化の改新", desc: "翌年の改新の詔で公地公民制などの中央集権化を進めました。" },
+    { id: 10, event: "白村江の戦いで日本・百済連合軍が唐・新羅軍に敗れた年", year: 663, goro: "ろくろっ首（663）の白村江", desc: "敗戦後、九州に防人を置き、水城や大野城を築いて防衛を固めました。" },
+    { id: 11, event: "天智天皇が全国最初の戸籍「庚午年籍（こうごねんじゃく）」を作った年", year: 670, goro: "群れなす（670）人々を戸籍に登録", desc: "税の徴収や班田収授法を行うための基礎となりました。" },
+    { id: 12, event: "大海人皇子が大友皇子を破った「壬申の乱」が起きた年", year: 672, goro: "むなしい（672）争い壬申の乱", desc: "勝利した大海人皇子は飛鳥浄御原宮で即位し、天武天皇となりました。" },
+    { id: 13, event: "日本最古の貨幣とされる「富本銭」が作られた年", year: 683, goro: "無闇（683）に使うな富本銭", desc: "飛鳥池遺跡から発掘され、和同開珎より古い貨幣と判明しました。" },
+    { id: 14, event: "藤原京に都が移された年", year: 694, goro: "無苦心（694）で作った藤原京", desc: "持統天皇が移した、中国風の条坊制を取り入れた日本初の本格的な都です。" },
+    { id: 15, event: "藤原不比等らによって「大宝律令」が制定された年", year: 701, goro: "なおれ（701）大宝律令", desc: "唐の律令を手本に、刑罰（律）と政治のきまり（令）が整いました。" },
+    { id: 16, event: "日本初の流通貨幣「和同開珎」が発行された年", year: 708, goro: "なおや（708）君が使う和同開珎", desc: "武蔵国（埼玉県秩父）で銅が発見されたのを記念して作られました。" },
+    { id: 17, event: "元明天皇が平城京に都を移した年", year: 710, goro: "なんと（710）立派な平城京", desc: "唐の長安を手本に造られ、ここから約70年間の奈良時代が始まります。" },
+    { id: 18, event: "太安万侶が『古事記』を編纂して献上した年", year: 712, goro: "ナイツ（712）が語る古事記", desc: "天武天皇の命で稗田阿礼が暗誦した神話や伝承をまとめた日本最古の歴史書です。" },
+    { id: 19, event: "舎人親王らが『日本書紀』を完成させた年", year: 720, goro: "なにを（720）書いてる日本書紀", desc: "漢文で書かれた日本初の正史（国が編纂した歴史書）です。" },
+    { id: 20, event: "人口増加による口分田不足を補うため「三世一身の法」が出された年", year: 723, goro: "なにさ（723）三世一身の法", desc: "新しく開墾した土地を3世代（孫の代）まで私有することを認めました。" },
+    { id: 21, event: "聖武天皇が「国分寺建立の詔」を出した年", year: 741, goro: "なし（741）とげよう国分寺建立", desc: "仏教の力で国を守る（鎮護国家）ため、国ごとに国分寺・国分尼寺を建てました。" },
+    { id: 22, event: "開墾した土地の永久私有を認める「墾田永年私財法」が出された年", year: 743, goro: "なじみ（743）の土地は自分のもの", desc: "公地公民制が崩れ、貴族や寺社による初期荘園が広がるきっかけとなりました。" },
+    { id: 23, event: "東大寺の大仏開眼供養会が行われた年", year: 752, goro: "なごやかに（752）大仏開眼", desc: "聖武太上天皇や鑑真らも参列し、盛大に営まれました。" },
+    { id: 24, event: "唐の高僧・鑑真が多くの苦難を乗り越えて来日した年", year: 753, goro: "なごみ（753）の心で鑑真来日", desc: "5回の渡航失敗で失明しながらも来日し、唐招提寺を建てました。" },
+    { id: 25, event: "桓武天皇が長岡京に都を移した年", year: 784, goro: "なやむよ（784）桓武天皇長岡京", desc: "造営責任者の藤原種継が暗殺されたため、わずか10年で放棄されました。" },
+    { id: 26, event: "桓武天皇が平安京に都を移した年", year: 794, goro: "鳴くよ（794）ウグイス平安京", desc: "現在の京都市に都を移し、約400年続く平安時代が始まりました。" },
+    { id: 27, event: "坂上田村麻呂が征夷大将軍に任命された年", year: 797, goro: "泣くな（797）蝦夷よ坂上田村麻呂", desc: "東北地方の蝦夷（えみし）の指導者アテルイを降伏させ、胆沢城を築きました。" },
+    { id: 28, event: "藤原良房が人臣（皇族以外）として初の摂政になった年", year: 866, goro: "やろう（866）ぜ摂政藤原良房", desc: "幼い清和天皇の摂政となり、藤原北家の摂関政治の基盤を築きました。" },
+    { id: 29, event: "菅原道真の提案によって「遣唐使」が廃止された年", year: 894, goro: "白紙（894）に戻そう遣唐使", desc: "唐の衰退や航海の危険性を理由に停止され、国風文化が発達する契機となりました。" },
+    { id: 30, event: "紀貫之らが『古今和歌集』を編纂した年", year: 905, goro: "くれご（905）ろ完成古今和歌集", desc: "醍醐天皇の命で編纂された最初の勅撰和歌集です。" },
+    { id: 31, event: "関東で「平将門の乱」が起きた年", year: 939, goro: "くさく（939）なるぞ平将門", desc: "自ら「新皇」と名乗りましたが、平貞盛や藤原秀郷に討たれました。" },
+    { id: 32, event: "瀬戸内海で「藤原純友の乱」が起きた年", year: 939, goro: "くさく（939）なるぞ藤原純友", desc: "平将門の乱と同時期に起き、あわせて「承平・天慶の乱」と呼ばれます。" },
+    { id: 33, event: "藤原道長が摂政になり、藤原氏の全盛期を迎えた年", year: 1016, goro: "とおいろ（1016）に輝く藤原道長", desc: "娘3人を天皇の妃にし、「この世をば我が世とぞ思思ふ…」と詠みました。" },
+    { id: 34, event: "藤原頼通が宇治に「平等院鳳凰堂」を建てた年", year: 1053, goro: "入れごみ（1053）で賑わう平等院", desc: "末法思想が広がる中、極楽浄土をこの世に再現しようと建てられました。" },
+    { id: 35, event: "東北地方で「前九年の役」が始まった年", year: 1051, goro: "入れ恋（1051）しい前九年の役", desc: "源頼義・義家親子が陸奥の豪族・安倍氏を滅ぼした戦いです。" },
+    { id: 36, event: "後三条天皇が「延久の荘園整理令」を出した年", year: 1069, goro: "入れろく（1069）でもない荘園整理", desc: "記録荘園券契所を設け、書類の不備な荘園や藤原氏の荘園を没収しました。" },
+    { id: 37, event: "東北地方で「後三年の役」が始まった年", year: 1083, goro: "入れやみ（1083）に突入後三年の役", desc: "源義家が清原氏の内紛に介入して勝利し、東国武士との主従関係を強めました。" },
+    { id: 38, event: "白河上皇が院政を始めた年", year: 1086, goro: "入れやろう（1086）院政白河上皇", desc: "天皇の位を譲ったあとも上皇として政治の実権を握る仕組みが始まりました。" },
+    { id: 39, event: "「保元の乱」が起き、武士が政治の実権を握るきっかけとなった年", year: 1156, goro: "いいころ（1156）だ保元の乱", desc: "崇徳上皇側と後白河天皇側に分かれ、源義朝・平清盛らが活躍しました。" },
+    { id: 40, event: "「平治の乱」が起き、平清盛が源義朝を破った年", year: 1159, goro: "いいごく（1159）ろう平治の乱", desc: "勝利した平清盛は1167年に武士として初めて太政大臣になりました。" }
+  ],
+  chusei: [
+    { id: 1, event: "平清盛が武士として初めて太政大臣になった年", year: 1167, goro: "いいむな（1167）しい平清盛の太政大臣", desc: "日宋貿易を推進し、平氏全盛の時代を築きました。" },
+    { id: 2, event: "源頼朝が伊豆で挙兵し、治承・寿永の乱（源平合戦）が始まった年", year: 1180, goro: "いいわ（1180）れのない平氏討伐", desc: "以仁王の令旨を受け、各地の源氏が立ち上がりました。" },
+    { id: 3, event: "壇ノ浦の戦いで平氏が滅亡した年", year: 1185, goro: "いい箱（1185）作ろう鎌倉幕府", desc: "源義経の活躍により平氏が滅び、同年、頼朝は守護・地頭の設置を認められました。" },
+    { id: 4, event: "源頼朝が征夷大将軍に任命された年", year: 1192, goro: "いい国（1192）作ろう鎌倉幕府", desc: "後白河法皇の死去後、正式に征夷大将軍となりました。" },
+    { id: 5, event: "北条時政が初代執権に就任した年", year: 1203, goro: "いつおっさん（1203）執権になる", desc: "源頼家を幽閉し、北条氏による執権政治が始まりました。" },
+    { id: 6, event: "源実朝が暗殺され、源氏の正統が途絶えた年", year: 1219, goro: "人にいく（1219）じなし実朝暗殺", desc: "鶴岡八幡宮で甥の公暁（くぎょう）に暗殺されました。" },
+    { id: 7, event: "後鳥羽上皇が幕府打倒を計画し、隠岐に流された「元弘の変」の年", year: 1331, goro: "いざ見よう（1331）元弘の変", desc: "楠木正成らが挙兵し、倒幕の動きが全国に広がりました。" },
+    { id: 8, event: "新田義貞や足利尊氏らの活躍により鎌倉幕府が滅亡した年", year: 1333, goro: "一味散々（1333）鎌倉幕府滅亡", desc: "約150年続いた鎌倉時代が終わりを告げました。" },
+    { id: 9, event: "後醍醐天皇による天皇中心の政治「建武の新政」が始まった年", year: 1334, goro: "いざ見よ（1334）建武の新政", desc: "公家（貴族）を優遇したため、武士の不満が高まりわずか2年余りで崩壊しました。" },
+    { id: 10, event: "足利尊氏が「建武式目」を定め、室町幕府を開いた年", year: 1336, goro: "いざさむ（1336）らいの室町幕府", desc: "光明天皇を擁立した尊氏に対し、後醍醐天皇は吉野へ逃れ「南北朝時代」が始まりました。" },
+    { id: 11, event: "足利尊氏が征夷大将軍に任命された年", year: 1338, goro: "いざみや（1338）こへ足利尊氏", desc: "京都の室町に幕府の本拠地が置かれました。" },
+    { id: 12, event: "足利義満によって南北朝の合一が実現した年", year: 1392, goro: "いざ国（1392）をまとめた南北朝合一", desc: "約60年続いた南北朝の動乱が終わり、室町幕府の権力が安定しました。" },
+    { id: 13, event: "足利義満が京都の北山に「金閣（鹿苑寺）」を建て始めた年", year: 1397, goro: "いざ苦難（1397）乗り越え金閣建立", desc: "公家文化と武家文化が融合した「北山文化」の象徴です。" },
+    { id: 14, event: "明との間で「勘合貿易（日明貿易）」が始まった年", year: 1404, goro: "医師を呼（1404）び出す勘合貿易", desc: "倭寇（わこう）と正式な貿易船を区別するため「勘合」という合い札を使いました。" },
+    { id: 15, event: "朝鮮が倭寇の根拠地である対馬を襲撃した「応永の外寇」の年", year: 1419, goro: "医師いく（1419）さする応永の外寇", desc: "李氏朝鮮の世宗が対馬を攻めましたが、のちに貿易が再開されました。" },
+    { id: 16, event: "近江の馬借らが徳政令を求めて蜂起した「正長の土一揆」の年", year: 1428, goro: "いっしにわ（1428）かに正長の土一揆", desc: "日本史上初の本格的な農民・民衆による一揆とされます。" },
+    { id: 17, event: "6代将軍・足利義教が赤松満祐に暗殺された「嘉吉の乱」の年", year: 1441, goro: "いっしよい（1441）やだ嘉吉の乱", desc: "将軍の権威が大きく低下し、同年には「嘉吉の徳政一揆」も起きました。" },
+    { id: 18, event: "将軍の跡継ぎ争いなどから「応仁の乱」が始まった年", year: 1467, goro: "人の世むなしい（1467）応仁の乱", desc: "細川勝元（東軍）と山名宗全（西軍）が11年間戦い、京都は焼け野原となりました。" },
+    { id: 19, event: "加賀の一向一揆が守護の富樫政親を倒し、自治を行った年", year: 1488, goro: "いっしやや（1488）こしい加賀の一向一揆", desc: "「百姓の持ちたる国」と呼ばれ、約100年間、本願寺門徒による自治が続きました。" },
+    { id: 20, event: "足利義政が京都の東山に「銀閣（慈照寺）」を建て始めた年", year: 1489, goro: "いっしやく（1489）どう銀閣建立", desc: "わび・さびを重んじる「東山文化」の代表建築です。" },
+    { id: 21, event: "北条早雲（伊勢宗瑞）が伊豆を攻略し、戦国大名のさきがけとなった年", year: 1493, goro: "いっしくさ（1493）いぞ北条早雲", desc: "下下剋上の風潮が強まり、戦国時代へと突入しました。" },
+    { id: 22, event: "ポルトガル人が種子島に漂着し、日本に鉄砲を伝えた年", year: 1543, goro: "以後予算（1543）が増える鉄砲伝来", desc: "戦国時代の戦い方や城の造りが大きく変わるきっかけとなりました。" },
+    { id: 23, event: "フランシスコ・ザビエルが鹿児島に上陸し、キリスト教を伝えた年", year: 1549, goro: "以後よく（1549）広まるキリスト教", desc: "日本に初めてキリスト教（カトリック）が伝えられました。" },
+    { id: 24, event: "織田信長が少数の軍で今川義元の大軍を破った「桶狭間の戦い」の年", year: 1560, goro: "以後群れ（1560）なす桶狭間", desc: "織田信長が全国にその名を知られるきっかけとなった奇襲戦です。" },
+    { id: 25, event: "武田信玄と上杉謙信が激突した「第四次川中島の戦い」の年", year: 1561, goro: "以後無医（1561）村川中島", desc: "山本勘助らが討死し、両軍ともに大きな被害を出した激戦です。" },
+    { id: 26, event: "織田信長が足利義昭を奉じて京都へ入った（上洛した）年", year: 1568, goro: "以後むや（1568）みに上洛信長", desc: "足利義昭は15代将軍となり、信長が天下統一へ大きく踏み出しました。" },
+    { id: 27, event: "織田信長が比叡山延延暦寺を焼き討ちにした年", year: 1571, goro: "以後ない（1571）ぞ延暦寺", desc: "敵対する朝倉・浅井氏をかくまったため、仏教勢力に対しても容赦なく攻撃しました。" },
+    { id: 28, event: "織田信長が15代将軍・足利義昭を京都から追放し、室町幕府が滅亡した年", year: 1573, goro: "以後涙（1573）の室町幕府滅亡", desc: "約230年続いた室町幕府が正式に滅びました。" },
+    { id: 29, event: "織田信長・徳川家康連合軍が鉄砲隊で武田勝頼を破った「長篠の戦い」の年", year: 1575, goro: "以後名声（1575）高まる長篠の戦い", desc: "馬防柵と鉄砲の集団運用により、最強と言われた武田騎馬隊を破りました。" },
+    { id: 30, event: "織田信長が琵琶湖畔に「安土城」を築き始めた年", year: 1576, goro: "以後ナム（1576）アミダブツ安土城", desc: "本格的な天守閣を持つ豪華な城で、城下町では楽市・楽座を広げました。" },
+    { id: 31, event: "九州のキリシタン大名3人がローマ教皇のもとへ「天正遣欧少年使節」を送った年", year: 1582, goro: "いちごパンツ（1582）の少年使節", desc: "伊東マンショら4人の少年がヨーロッパへ渡りました。" },
+    { id: 32, event: "明智光秀が織田信長を討った「本能寺の変」が起きた年", year: 1582, goro: "いちごパンツ（1582）の本能寺", desc: "天下統一目前だった信長が自害し、直後に羽柴秀吉が山崎の戦いで光秀を破りました。" },
+    { id: 33, event: "豊臣秀吉が全国の土地を測り、石高を決める「太閤検地」を始めた年", year: 1582, goro: "いちごパンツ（1582）で太閤検地", desc: "ますやものさしの基準を統一し、年貢の徴収制度を整えました。" },
+    { id: 34, event: "豊臣秀吉が農民から武器を取り上げる「刀狩令」を出した年", year: 1588, goro: "以後やや（1588）こしい刀狩", desc: "一揆を防を防ぎ、武士と農民の身分を分ける「兵農分離」が進みました。" },
+    { id: 35, event: "豊臣秀吉が小田原の北条氏を滅ぼし、全国統一を達成した年", year: 1590, goro: "以後くれ（1590）るな全国統一", desc: "応仁の乱から100年以上続いた戦国の世が終わりを告げました。" }
+  ],
+  kinsei: [
+    { id: 1, event: "豊臣秀吉が朝鮮に大軍を送った「文禄の役」が始まった年", year: 1592, goro: "以後国（1592）を攻める文禄の役", desc: "明の征服を目指して朝鮮に出兵しましたが、李舜臣の活躍や明の援軍により苦戦しました。" },
+    { id: 2, event: "豊臣秀吉が再び朝鮮に出兵した「慶長の役」が始まった年", year: 1597, goro: "以後苦難（1597）の慶長の役", desc: "翌1598年に秀吉が病死したため、日本軍は撤退しました。" },
+    { id: 3, event: "オランダ船リーフデ号が豊後（大分県）に漂着した年", year: 1600, goro: "ヒーローおお（1600）ぜいリーフデ号", desc: "乗組員のウィリアム・アダムズ（三浦按針）とヤン・ヨーステンは徳川家康の外交顧問となりました。" },
+    { id: 4, event: "徳川家康（東軍）と石田三成（西軍）が激突した「関ヶ原の戦い」の年", year: 1600, goro: "ヒーローおお（1600）ぜい関ヶ原", desc: "小早川秀秋の寝返りなどにより東軍が勝利し、家康が天下の実権を握りました。" },
+    { id: 5, event: "徳川家康が征夷大将軍に任命され、江戸幕府を開いた年", year: 1603, goro: "ヒーローおっさん（1603）徳川家康", desc: "江戸に幕府を開き、約260年続く江戸時代が始まりました。" },
+    { id: 6, event: "オランダが平戸（長崎県）に商館を建て、日本との貿易を始めた年", year: 1609, goro: "ヒーローおく（1609）までオランダ商館", desc: "同年には薩摩藩の島津氏が琉球王国に侵攻し、支配下に置きました。" },
+    { id: 7, event: "徳川家康が「大坂夏の陣」で豊臣氏を滅ぼした年", year: 1615, goro: "ヒーロー行こう（1615）大坂夏の陣", desc: "同年に「武家諸法度」と「禁中並公家諸法度」を定め、大名と朝廷の統制を強めました。" },
+    { id: 8, event: "3代将軍・徳川家光が武家諸法度を改定し「参勤交代」を制度化した年", year: 1635, goro: "ヒーロー見事（1635）な参勤交代", desc: "大名に1年おきに江戸と領地を往復させ、妻子を江戸に住まわせて幕府への反抗を防ぎました。" },
+    { id: 9, event: "天草四郎を総大将として起きた「島原・天草一揆」の年", year: 1637, goro: "ヒーロー皆（1637）で島原の乱", desc: "重税とキリスト教弾圧に苦しむ農民らが蜂起し、幕府は鎮圧後にキリスト教禁教を徹底しました。" },
+    { id: 10, event: "ポルトガル船の来航が禁止され、「鎖国」が完成した年", year: 1639, goro: "ヒーローさく（1639）っと鎖国完成", desc: "この後、貿易相手はオランダ・中国・朝鮮・琉球・アイヌに限定されました。" },
+    { id: 11, event: "長崎の平戸にあったオランダ商館が「出島」に移された年", year: 1641, goro: "ヒーローよい（1641）子だ出島へ移動", desc: "キリスト教の布教を防ぐため、オランダ人は人工島の出島に隔離されました。" },
+    { id: 12, event: "農民の土地の売買を禁じる「田畑永代売買の禁令」が出された年", year: 1643, goro: "ヒーローよさ（1643）げな田畑売るな", desc: "本百姓（年貢を納める農民）が減るのを防ぐために出されました。" },
+    { id: 13, event: "江戸の町の半分以上を焼き尽くした「明暦の大火（振袖火事）」の年", year: 1657, goro: "ヒーローこんな（1657）に明暦の大火", desc: "この大火を機に、江戸の都市計画が見直され火除け地などが整備されました。" },
+    { id: 14, event: "シャクシャインが松前藩の不正な交易に反発して蜂起した戦いの年", year: 1669, goro: "ヒーローむく（1669）われるかシャクシャイン", desc: "北海道（蝦夷地）のアイヌ民族が団結して松前藩と戦いましたが、鎮圧されました。" },
+    { id: 15, event: "5代将軍・徳川綱吉が「生類憐れみの令」を出し始めた年", year: 1685, goro: "ヒーローやこ（1685）しい生類憐れみ", desc: "極端な動物愛護令として知られ、綱吉は「犬公方」と呼ばれました。" },
+    { id: 16, event: "赤穂浪士（大石内蔵助ら）が吉良邸に討ち入りした「赤穂事件」の年", year: 1702, goro: "非難（1702）もなんの赤穂浪士", desc: "のちに『忠臣蔵』として歌舞伎や浄瑠璃で大人気となりました。" },
+    { id: 17, event: "富士山が噴火し、宝永山ができた「宝永大噴火」の年", year: 1707, goro: "避難（1707）しようぜ宝永噴火", desc: "江戸にも大量の火山灰が降り積もり、農作物に大きな被害が出ました。" },
+    { id: 18, event: "新井白石が「正徳の治」を始め、長崎貿易を制限（海舶互市新例）した年", year: 1715, goro: "非難以後（1715）の正徳の治", desc: "金や銀の海外流出を防ぐため、オランダ・中国との貿易船の数と貿易額を制限しました。" },
+    { id: 19, event: "8代将軍・徳川吉宗が「享保の改革」を始めた年", year: 1716, goro: "避難いろいろ（1716）享保の改革", desc: "目安箱の設置、上げ米の制、公事方御定書の制定、新田開発などを行いました。" },
+    { id: 20, event: "徳川吉宗が裁判の基準となる「公事方御定書（くじかたおさだめがき）」を定めた年", year: 1742, goro: "非難よに（1742）ない御定書", desc: "奉行が裁判を行う際の判例や刑罰の基準をまとめた法典です。" },
+    { id: 21, event: "田沼意次が老中となり、株仲間の奨励や蝦夷地開発など重商主義政策を進めた年", year: 1772, goro: "非難ななつ（1772）の田沼意次", desc: "商業の利益に課税して幕府財政を立て直そうとしましたが、賄賂政治と批判されました。" },
+    { id: 22, event: "杉田玄白・前野良沢らがオランダの医学書を翻訳した『解体新書』を刊行した年", year: 1774, goro: "非難なし（1774）だよ解体新書", desc: "蘭学が日本の知識人の間に広まる大きなきっかけとなりました。" },
+    { id: 23, event: "東北地方を中心に大飢饉となり、打ちこわしが多発した「天明の大飢饉」の年", year: 1783, goro: "非難やみ（1783）に天明の飢饉", desc: "冷害や浅間山の大噴火が重なり、多くの餓死者が出ました。" },
+    { id: 24, event: "老中・松平定信が「寛政の改革」を始めた年", year: 1787, goro: "非難やな（1787）のか寛政の改革", desc: "囲い米の制、棄捐令（旗本・御家人の借金帳消し）、寛政異学の禁などを実施しました。" },
+    { id: 25, event: "ロシア使節ラクスマンが漂流民・大黒屋光太夫を伴い根室に来航した年", year: 1792, goro: "非難くに（1792）からラクスマン", desc: "通商を求めましたが、幕府は長崎への入港許可証（信牌）を与えて帰国させました。" },
+    { id: 26, event: "ロシア使節レザノフが長崎に来航し、通商を求めた年", year: 1804, goro: "いやおっし（1804）ゃるレザノフ来航", desc: "幕府が通商を拒否したため、のちにロシア船が樺太や択捉島を攻撃する事件が起きました。" },
+    { id: 27, event: "イギリス軍艦が長崎港に侵入し、オランダ商館員を人質にした「フェートン号事件」の年", year: 1808, goro: "いやおや（1808）まあフェートン号", desc: "長崎奉行が責任をとって切腹し、幕府に海防の危機感を与えました。" },
+    { id: 28, event: "異国船の接近を警戒し、幕府が「異国船打払令」を出した年", year: 1825, goro: "いやにっこ（1825）り打払令", desc: "オランダ・中国以外の外国船を見かけ次第、無条件で砲撃して追い払うよう命じました。" },
+    { id: 29, event: "元大坂町奉行所与力・大塩平八郎が飢饉の救済を求めて蜂起した「大塩の乱」の年", year: 1837, goro: "いやみな（1837）役人に大塩の乱", desc: "幕府の元役人が反乱を起こしたことで、全国に大きな衝撃を与えました。" },
+    { id: 30, event: "老中・水野忠邦が「天保の改革」を始めた年", year: 1841, goro: "いやよい（1841）しょっと天保の改革", desc: "株仲間の解散、人返しの法、上知令など厳しい統制を行いましたが、反発を招き2年で失敗しました。" },
+    { id: 31, event: "アヘン戦争での清の敗北を知り、幕府が異国船打払令を緩めて「薪水給与令」を出した年", year: 1842, goro: "いやよに（1842）も優しい薪水給与令", desc: "遭難した外国船に薪・水・食料を与えて帰国させる方針に転換しました。" },
+    { id: 32, event: "アメリカ東インド艦隊司令長官ペリーが黒船4隻を率いて浦賀に来航した年", year: 1853, goro: "いやでござんす（1853）ペリー来航", desc: "大統領の国書を渡し、翌年の再来航を告げて開国を迫りました。" },
+    { id: 33, event: "ペリーと「日米和親条約」を結び、下田・箱館を開港して鎖国が終わった年", year: 1854, goro: "いやごよ（1854）うだ和親条約", desc: "薪・水の供給や漂流民の救助を約束しましたが、貿易はまだ始まりませんでした。" },
+    { id: 34, event: "大老・井伊直弼が朝廷の許可なく「日米修好通商条約」に調印した年", year: 1858, goro: "いやこわ（1858）いぞ修好通商条約", desc: "領事裁判権を認め、関税自主権がない不平等条約でした。" },
+    { id: 35, event: "尊王攘夷派の志士らを弾圧した「安政の大獄」が始まった年", year: 1858, goro: "いやごは（1858）っと安政の大獄", desc: "吉田松陰や橋本左内らが処刑され、井伊直弼への反発が極限に達しました。" },
+    { id: 36, event: "水戸藩の浪士らが大老・井伊直弼を暗殺した「桜田門外の変」の年", year: 1860, goro: "いやむれ（1860）なす桜田門外", desc: "江戸城の桜田門外で登城途中の井伊直弼が襲撃され、幕府の権威が大きく失墜しました。" },
+    { id: 37, event: "薩摩藩の行列を横切ったイギリス人を殺傷した「生麦事件」が起きた年", year: 1862, goro: "いやむに（1862）わかに生麦事件", desc: "翌1863年の「薩英戦争」のきっかけとなり、薩摩藩はイギリスの強さを知りました。" },
+    { id: 38, event: "坂本龍馬らの仲介で、薩摩藩と長州藩が「薩長同盟」を結んだ年", year: 1866, goro: "いやむろ（1866）く結ぶ薩長同盟", desc: "西郷隆盛・小松帯刀（薩摩）と木戸孝允（長州）が手を結び、倒幕への動きが加速しました。" },
+    { id: 39, event: "15代将軍・徳川慶喜が政権を朝廷に返上した「大政奉還」の年", year: 1867, goro: "いやむなしい（1867）大政奉還", desc: "同年には「王政復古の大号令」も出され、江戸幕府が滅亡しました。" },
+    { id: 40, event: "旧幕府軍と新政府軍が戦った「戊辰戦争（鳥羽・伏見の戦い）」が始まった年", year: 1868, goro: "いやむや（1868）みに戊辰戦争", desc: "江戸無血開城、会津戦争を経て、翌1869年の五稜郭の戦いで新政府軍が勝利しました。" }
+  ],
+  kingendai: [
+    { id: 1, event: "明治新政府の基本方針である「五箇条の御誓文」が出された年", year: 1868, goro: "いやむや（1868）みに誓う五箇条", desc: "同年に江戸を東京と改め、年号を明治に改元しました。" },
+    { id: 2, event: "諸大名が領地と人民を朝廷に返上した「版籍奉還」が行われた年", year: 1869, goro: "いやむく（1869）われる版籍奉還", desc: "旧藩主はそのまま知藩事に任命されました。" },
+    { id: 3, event: "藩を廃止して全国に府と県を置いた「廃藩置県」が行われた年", year: 1871, goro: "岩（18）にナイフ（71）廃藩置県", desc: "同年に岩倉具視を全権大使とする岩倉使節団が欧米へ派遣されました。" },
+    { id: 4, event: "新橋〜横浜間に日本初の鉄道が開通し、学制が発布された年", year: 1872, goro: "いやな（187）気持ち吹き飛ぶ鉄道（2）開通", desc: "富岡製糸場が操業を開始したのもこの年です。" },
+    { id: 5, event: "満20歳以上の男子に兵役の義務を課す「徴兵令」と「地租改正条例」が出された年", year: 1873, goro: "いやな（187）み（3）んなで徴兵令", desc: "地租改正により、税は土地の価格の3％を現金で納めることになりました。" },
+    { id: 6, event: "板垣退助らが「民撰議院設立の建白書」を提出し、自由民権運動が始まった年", year: 1874, goro: "いやなし（1874）んぱい民撰議院", desc: "藩閥政治を批判し、国民が選んだ議員による議会の開設を求めました。" },
+    { id: 7, event: "日本とロシアの間で「樺太・千島交換条約」が結ばれた年", year: 1875, goro: "いやなご（1875）ろあわせ樺太千島", desc: "日本が樺太を放棄する代わりに、千島列島全島を日本領としました。" },
+    { id: 8, event: "西郷隆盛を指導者として士族最後の反乱「西南戦争」が起きた年", year: 1877, goro: "いやなな（1877）みだの西南戦争", desc: "政府軍が勝利し、これ以降は言論による自由民権運動が中心となりました。" },
+    { id: 9, event: "国会開設の勅諭が出され、板垣退助を党首とする「自由党」が結成された年", year: 1881, goro: "いやはい（1881）れよう自由党", desc: "10年後の1890年に国会を開くことが約束されました。" },
+    { id: 10, event: "太政官制を廃止して「内閣制度」が創設され、伊藤博文が初代首相になった年", year: 1885, goro: "いやはこ（1885）れから内閣制度", desc: "憲法制定に向けた近代的な政府の仕組みが整えられました。" },
+    { id: 11, event: "「大日本帝国憲法」が発布された年", year: 1889, goro: "いち早く（1889）発布大日本帝国憲法", desc: "天皇主権を定めたアジア初の近代憲法です。" },
+    { id: 12, event: "第1回衆議院議員総選挙が行われ、第1回帝国議会が開かれた年", year: 1890, goro: "いわくれ（1890）たぞ帝国議会", desc: "選挙権は直接国税15円以上を納める満25歳以上の男子に限られました。" },
+    { id: 13, event: "朝鮮の甲午農民戦争をきっかけに「日清戦争」が始まった年", year: 1894, goro: "いち早くし（1894）よう日清戦争", desc: "翌1895年の下関条約で、清は朝鮮の独立を認め、遼東半島・台湾などを日本に譲りました。" },
+    { id: 14, event: "イギリスと日本がロシアの南下に対抗して「日英同盟」を結んだ年", year: 1902, goro: "行くわ（190）に（2）ほん日英同盟", desc: "イギリスが長年の「栄光ある孤立」を捨てて結んだ対等な同盟でした。" },
+    { id: 15, event: "満州や朝鮮の支配をめぐり「日露戦争」が始まった年", year: 1904, goro: "いくおし（1904）むな日露戦争", desc: "奉天会戦や日本海海戦で勝利し、翌1905年にアメリカの仲介でポーツマス条約を結びました。" },
+    { id: 16, event: "日本が韓国を併合し、朝鮮総督府を置いた年", year: 1910, goro: "いくと（1910）し韓国併合", desc: "同年には幸徳秋水らが処刑された「大逆事件」も起きました。" },
+    { id: 17, event: "陸奥宗光に続き、小村寿太郎の交渉によって「関税自主権」が完全に回復した年", year: 1911, goro: "いくいい（1911）よ関税自主権回復", desc: "幕末以来の不平等条約の改正がすべて完了しました。" },
+    { id: 18, event: "サラエボ事件をきっかけに「第一次世界大戦」が始まった年", year: 1914, goro: "いくいよ（1914）いよ第一次世界大戦", desc: "日本は日英同盟を理由にドイツに宣戦布告し、大戦景気が起こりました。" },
+    { id: 19, event: "シベリア出兵を前に米の値段が急騰し、全国で「米騒動」が起きた年", year: 1918, goro: "いくいや（1918）だね米騒動", desc: "寺内正毅内閣が退陣し、原敬による初の本格的政党内閣が誕生しました。" },
+    { id: 20, event: "第一次世界大戦の講和条約である「ベルサイユ条約」が調印された年", year: 1919, goro: "いくいく（1919）ベルサイユ条約", desc: "同年には朝鮮で三・一独立運動、中国で五・四運動が起きました。" },
+    { id: 21, event: "国際平和の維持を目的として「国際連盟」が発足した年", year: 1920, goro: "いくつれ（1920）だそう国際連盟", desc: "日本は常任理事国となり、新渡戸稲造が事務局次長を務めました。" },
+    { id: 22, event: "マグニチュード7.9の「関東大震災」が起きた年", year: 1923, goro: "いくにい（1923）さん関東大震災", desc: "東京・横浜を中心に甚大な被害が出ました。" },
+    { id: 23, event: "満25歳以上のすべての男子に選挙権を与える「普通選挙法」が成立した年", year: 1925, goro: "いくにご（1925）うかく普通選挙法", desc: "同時に社会主義運動などを取り締まる「治安維持法」も制定されました。" },
+    { id: 24, event: "ニューヨークの株価暴落から「世界恐慌」が始まった年", year: 1929, goro: "いくにく（1929）るしむ世界恐慌", desc: "日本にも昭和恐慌が波及し、農村の窮乏や失業者の増加が深刻化しました。" },
+    { id: 25, event: "関東軍が柳条湖事件を起こし、「満州事変」が始まった年", year: 1931, goro: "いくさい（1931）だ満州事変", desc: "翌1932年に日本は「満州国」の建国を宣言しました。" },
+    { id: 26, event: "海軍の青年将校らが犬養毅首相を暗殺した「五・一五事件」の年", year: 1932, goro: "いくさに（1932）突入五・一五事件", desc: "戦前の政党政治が終わりを告げ、軍部の発言力が強まりました。" },
+    { id: 27, event: "満州国建国を認めない報告書を不服とし、日本が「国際連盟を脱退」した年", year: 1933, goro: "いくさんざん（1933）連盟脱退", desc: "全権代表の松岡洋右が議場を退場し、日本は国際的に孤立していきました。" },
+    { id: 28, event: "陸軍の青年将校らが首相官邸などを襲撃した「二・二六事件」の年", year: 1936, goro: "いくさむ（1936）ごいぞ二・二六事件", desc: "高橋是清蔵相らが殺害され、軍部の政治支配が決定的となりました。" },
+    { id: 29, event: "盧溝橋事件をきっかけに「日中戦争」が始まった年", year: 1937, goro: "いくさな（1937）がびく日中戦争", desc: "翌1938年には国民と物資を戦争に動員する「国家総動員法」が制定されました。" },
+    { id: 30, event: "ドイツのポーランド侵攻により「第二次世界大戦」が始まった年", year: 1939, goro: "いくさく（1939）るしい第二次世界大戦", desc: "翌1940年には日本・ドイツ・イタリアの「日独伊三国同盟」が結ばれました。" },
+    { id: 31, event: "日本軍がハワイの真珠湾を攻撃し、「太平洋戦争」が始まった年", year: 1941, goro: "いくよい（1941）くさだ太平洋戦争", desc: "アメリカ・イギリスなどと開戦し、戦局はアジア・太平洋全域に広がりました。" },
+    { id: 32, event: "広島・長崎への原爆投下やソ連参戦を経て、日本がポツダム宣言を受諾し「終戦」した年", year: 1945, goro: "いくよご（1945）ろから平和な日本", desc: "GHQ（連合国軍最高司令官総司令部）の占領下で民主化改革が進められました。" },
+    { id: 33, event: "国民主権・基本的人権の尊重・平和主義を掲げる「日本国憲法」が公布された年", year: 1946, goro: "いくよむ（1946）っつだ日本国憲法", desc: "1946年11月3日に公布され、翌1947年5月3日に施行されました。" },
+    { id: 34, event: "アメリカを中心とする48か国と「サンフランシスコ平和条約」を結んだ年", year: 1951, goro: "いくこい（1951）平和条約", desc: "日本の主権が回復し、同時に「日米安全保障条約」が結ばれました。" },
+    { id: 35, event: "「日ソ共同宣言」に調印して国交を回復し、日本が「国際連合に加盟」した年", year: 1956, goro: "いくころ（1956）だぞ国連加盟", desc: "この年の経済白書には「もはや戦後ではない」と記され、高度経済成長が始まりました。" },
+    { id: 36, event: "アジア初のオリンピックとなる「東京オリンピック」と「東海道新幹線」が開通した年", year: 1964, goro: "いくむし（1964）ゃぶるい東京五輪", desc: "高度経済成長を象徴する一大イベントとなりました。" },
+    { id: 37, event: "アメリカの統治下にあった「沖縄が日本に本土復帰」した年", year: 1972, goro: "いくなに（1972）よりも沖縄復帰", desc: "同年には田中角栄首相が訪中し「日中共同声明」に調印して国交を正常化しました。" },
+    { id: 38, event: "第四次中東戦争をきっかけに「第一次石油危機（オイルショック）」が起きた年", year: 1973, goro: "いくなみ（1973）だのオイルショック", desc: "物価が急騰（狂乱物価）し、高度経済成長が終わるきっかけとなりました。" },
+    { id: 39, event: "「ベルリンの壁が崩壊」し、米ソ首脳会談で「冷戦の終結」が宣言された年", year: 1989, goro: "いくやく（1989）そくだ冷戦終結", desc: "日本では昭和から「平成」へと改元され、消費税（3％）が導入されました。" },
+    { id: 40, event: "マグニチュード9.0の「東日本大震災」が発生した年", year: 2011, goro: "ふれあい（2011）支え合う東日本大震災", desc: "東北地方を中心に未曾有の津波被害と原発事故が発生しました。" }
+  ]
+};
+
+const eraNames = {
+  kodai: "古代編",
+  chusei: "中世編",
+  kinsei: "近世編",
+  kingendai: "近現代編"
+};
+
+const eraSubtitles = {
+  kodai: "弥生・飛鳥・奈良・平安時代（57年〜1159年）",
+  chusei: "鎌倉・南北朝・室町・戦国時代（1167年〜1590年）",
+  kinsei: "安土桃山・江戸時代・幕末（1592年〜1868年）",
+  kingendai: "明治・大正・昭和・平成（1868年〜2011年）"
+};
+
+const storageKeys = {
+  kodai: 'history_quiz_kodai',
+  chusei: 'history_quiz_chusei',
+  kinsei: 'history_quiz_kinsei',
+  kingendai: 'history_quiz_kingendai'
+};
+
+let currentEra = '';
+let wrongIds = [];
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let currentMode = 'normal';
+
+window.onload = function() {
+  updateMenuStatus();
+};
+
+function updateMenuStatus() {
+  let total = 0;
+  for (const era in storageKeys) {
+    let count = 0;
+    try {
+      const saved = localStorage.getItem(storageKeys[era]);
+      if (saved) {
+        const arr = JSON.parse(saved);
+        count = Array.isArray(arr) ? arr.length : 0;
+      }
+    } catch (e) { count = 0; }
+    total += count;
+    const badge = document.getElementById('badge-' + era);
+    if (badge) {
+      badge.textContent = "苦手 " + count + "問";
+      badge.className = count > 0 ? "badge badge-weak" : "badge badge-zero";
+    }
+  }
+  document.getElementById('total-weak').textContent = total;
+}
+
+function selectEra(era) {
+  currentEra = era;
+  wrongIds = loadWrongIds(era);
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('era-screen').classList.remove('hidden');
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('era-title').textContent = "📜 歴史年号クイズ【" + eraNames[era] + "】";
+  showEraScreen();
+}
+
+function showMenu() {
+  updateMenuStatus();
+  document.getElementById('menu-screen').classList.remove('hidden');
+  document.getElementById('era-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+}
+
+function showEraScreen() {
+  wrongIds = loadWrongIds(currentEra);
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('era-screen').classList.remove('hidden');
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('weak-count').textContent = wrongIds.length;
+  const weakBtn = document.getElementById('weak-mode-btn');
+  if (wrongIds.length === 0) {
+    weakBtn.disabled = true;
+    weakBtn.textContent = "苦手重点モード（間違えた問題がありません）";
+  } else {
+    weakBtn.disabled = false;
+    weakBtn.textContent = "苦手重点モード（苦手 " + wrongIds.length + " 問を中心に出題）";
+  }
+}
+
+function loadWrongIds(era) {
+  try {
+    const saved = localStorage.getItem(storageKeys[era]);
+    return saved ? JSON.parse(saved) : [];
+  } catch (e) { return []; }
+}
+
+function saveWrongIds() {
+  try {
+    localStorage.setItem(storageKeys[currentEra], JSON.stringify(wrongIds));
+  } catch (e) {}
+}
+
+function startQuiz(mode) {
+  currentMode = mode;
+  currentIndex = 0;
+  score = 0;
+  const quizData = allQuizData[currentEra];
+  let pool = [];
+  if (mode === 'weak') {
+    const weakQuestions = quizData.filter(q => wrongIds.includes(q.id));
+    const otherQuestions = quizData.filter(q => !wrongIds.includes(q.id));
+    shuffleArray(weakQuestions);
+    if (weakQuestions.length < 10) {
+      shuffleArray(otherQuestions);
+      pool = weakQuestions.concat(otherQuestions.slice(0, 10 - weakQuestions.length));
+    } else {
+      pool = weakQuestions.slice(0, 10);
+    }
+    shuffleArray(pool);
+    document.getElementById('mode-label').textContent = "🔥 苦手重点モード";
+  } else {
+    pool = quizData.slice();
+    shuffleArray(pool);
+    pool = pool.slice(0, 10);
+    document.getElementById('mode-label').textContent = "📘 通常モード";
+  }
+  currentQuestions = pool;
+  document.getElementById('era-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('progress-label').textContent = (currentIndex + 1) + " / 10 問目";
+  document.getElementById('question-text').textContent = "Q. " + q.event + "は？";
+  document.getElementById('feedback-box').style.display = 'none';
+  const choices = generateChoices(q.year);
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+  choices.forEach(year => {
+    const btn = document.createElement('button');
+    btn.className = 'btn choice-btn';
+    btn.textContent = year + "年";
+    btn.onclick = function() { checkAnswer(year, q, btn); };
+    container.appendChild(btn);
+  });
+}
+
+function generateChoices(correctYear) {
+  const choices = new Set([correctYear]);
+  const offsets = [-10, -5, -2, -1, 1, 2, 5, 10, 15, -15, 20, -20];
+  while (choices.size < 4) {
+    const randomOffset = offsets[Math.floor(Math.random() * offsets.length)];
+    const dummy = correctYear + randomOffset;
+    if (dummy > 0) choices.add(dummy);
+  }
+  const choiceArray = Array.from(choices);
+  shuffleArray(choiceArray);
+  return choiceArray;
+}
+
+function checkAnswer(selectedYear, q, clickedBtn) {
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  const feedbackResult = document.getElementById('feedback-result');
+  const goroText = document.getElementById('goro-text');
+  const descText = document.getElementById('desc-text');
+  if (selectedYear === q.year) {
+    clickedBtn.classList.add('correct');
+    score++;
+    feedbackBox.className = 'feedback correct';
+    feedbackResult.textContent = '⭕ 正解！';
+    goroText.style.display = 'none';
+    if (wrongIds.includes(q.id)) {
+      wrongIds = wrongIds.filter(id => id !== q.id);
+      saveWrongIds();
+    }
+  } else {
+    clickedBtn.classList.add('wrong');
+    buttons.forEach(b => { if (b.textContent === q.year + "年") b.classList.add('correct'); });
+    feedbackBox.className = 'feedback wrong';
+    feedbackResult.textContent = "❌ 不正解… 正解は【 " + q.year + "年 】です";
+    goroText.style.display = 'block';
+    goroText.textContent = "💡 語呂合わせ：" + q.goro;
+    if (!wrongIds.includes(q.id)) {
+      wrongIds.push(q.id);
+      saveWrongIds();
+    }
+  }
+  descText.textContent = q.desc;
+  feedbackBox.style.display = 'block';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < 10) showQuestion();
+  else showResult();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+  document.getElementById('score-text').textContent = score;
+}
+
+function resetEraData() {
+  if (confirm(eraNames[currentEra] + 'の間違えた問題の記録をすべてリセットしますか？')) {
+    wrongIds = [];
+    saveWrongIds();
+    showEraScreen();
+  }
+}
+
+function resetAllData() {
+  if (confirm('全時代（古代・中世・近世・近現代）の間違えた記録をすべてリセットしますか？')) {
+    for (const era in storageKeys) {
+      try { localStorage.removeItem(storageKeys[era]); } catch (e) {}
+    }
+    updateMenuStatus();
+  }
+}
+
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = array[i];
+    array[i] = array[j];
+    array[j] = temp;
+  }
+}
+</script>
+</body>
+</html>
